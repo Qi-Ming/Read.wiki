@@ -82,3 +82,41 @@ public class Address {
     }
 
 ```
+#### DAO
+DAO 既可以是接口，也可以是抽象类。如果是抽象类，则该 DAO 可以选择有一个以 RoomDatabase 为唯一参数的构造函数。Room 会在编译时创建每个 DAO 实现。通过使用 DAO 类（而不是查询构建器或直接查询）访问数据库，可以拆分数据库架构的不同组件。此外，借助 DAO，可以在测试应用时轻松模拟数据库访问。
+```
+public interface MyDAO {
+
+    @Insert
+    void insertActicitt(TrackActivity activity);
+
+    @Update
+    void updateActivity(TrackActivity activity);
+
+    @Delete
+    void deleteActivity(TrackActivity activity);
+
+    @Query("SELECT * FROM TrackActivity")
+    TrackActivity queryActivity();
+}
+```
+#### Database
+数据库的定义同样通过注解完成，开发人员需要定义一个继承自RoomDatabase的抽象类，并为其添加@Database注解,数据库实例化很费资源，所以选择单例模式
+```
+@Database(entities = {TrackActivity.class, UserData.class}, version = 1, exportSchema = false)
+public abstract class UserDatabase extends RoomDatabase {
+    private static UserDatabase INSTANCE;
+    
+    public abstract  MyDAO getMyDAO();
+    public static UserDatabase getInstance(Context context) {
+        if (INSTANCE == null) {
+            synchronized (INSTANCE) {
+                if (INSTANCE == null) {
+                    INSTANCE = Room.databaseBuilder(context.getApplicationContext(), UserDatabase.class,"UserDataBase").build();
+                }
+            }
+        }
+        return INSTANCE;
+    }
+}
+```
